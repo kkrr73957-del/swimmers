@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اسماء واكواد السباحين</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1gXaKvwCOpiWYernye_dxg-DrWpbZC8KZ=s192">
+<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1gXaKvwCOpiWYernye_dxg-DrWpbZC8KZ=s192">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="اسماء واكواد السباحين">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  body { font-family: 'Segoe UI', Tahoma, 'DejaVu Sans', sans-serif; direction: rtl; margin: 0; background: #fff; color: #000; }
+  header { position: sticky; top: 0; background: #fff; padding: 14px 20px; border-bottom: 2px solid #000; z-index: 10; }
+  .top { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 10px; }
+  #logo { width: 72px; height: 72px; object-fit: contain; border-radius: 12px; }
+  h1 { text-align: center; font-size: 22px; margin: 0; }
+  #search { width: 100%; box-sizing: border-box; font-size: 18px; padding: 10px 14px; border: 2px solid #000; border-radius: 6px; font-family: inherit; }
+  #msg { text-align: center; font-size: 16px; margin: 24px 0; }
+  #none { text-align: center; color: #b00; font-size: 16px; margin: 10px 0; display: none; }
+  .branch { margin: 24px 16px; }
+  .branch h2 { font-size: 20px; margin: 0 0 8px; text-align: center; }
+  table { width: 88%; margin: 0 auto; border-collapse: collapse; border: 2px solid #000; }
+  th { background: #ffff00; font-size: 18px; font-weight: bold; padding: 8px; border: 2px solid #000; }
+  td { font-size: 17px; font-weight: bold; padding: 7px 12px; border: 2px solid #000; }
+  td.code { width: 22%; text-align: center; }
+  td.name { width: 78%; text-align: center; }
+  tr.hidden { display: none; }
+  .btn { display: block; width: 88%; margin: 8px auto; font-size: 18px; font-weight: bold; padding: 10px; border: 2px solid #000; border-radius: 6px; background: #ffff00; color: #000; cursor: pointer; font-family: inherit; }
+  .btn.stop { background: #eee; }
+  .box { display: none; }
+  .box.open { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><img id="logo" src="https://lh3.googleusercontent.com/d/1gXaKvwCOpiWYernye_dxg-DrWpbZC8KZ=s192" alt=""><h1>اسماء واكواد السباحين</h1></div>
+  <input id="search" type="search" placeholder="ابحث بالاسم أو الكود..." autocomplete="off">
+  <div id="none">مفيش نتيجة</div>
+</header>
+<div id="msg">جاري تحميل الأسامي...</div>
+<main id="list"></main>
+<script>
+  var DATA_URL = 'https://script.google.com/macros/s/AKfycbxKgrX03YHYRYZ6Lp6aiFtlLUi6ZHmDp99PGV3yU5_R7X2C5kvqvpRYhCvlAzpEWAtM/exec?json=1';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function norm(s) {
+    return s.replace(/[ً-ْ]/g, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+            .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); }).toLowerCase();
+  }
+  function table(list) {
+    var t = '<table><thead><tr><th>الكود</th><th>الإسم</th></tr></thead><tbody>';
+    list.forEach(function (r) {
+      t += '<tr class="row" data-f="' + esc(norm(r[1].split(' ')[0])) + '" data-c="' + esc(r[0]) + '">'
+         + '<td class="code">' + esc(r[0]) + '</td><td class="name">' + esc(r[1]) + '</td></tr>';
+    });
+    return t + '</tbody></table>';
+  }
+  function render(data) {
+    var html = '';
+    data.branches.forEach(function (b) {
+      var st = b.stopped || [];
+      html += '<section class="branch"><h2>' + esc(b.name) + '</h2>'
+            + '<button class="btn" type="button">عرض الكل</button><div class="box">' + table(b.rows) + '</div>';
+      if (st.length) html += '<button class="btn stop" type="button">متوقف</button><div class="box">' + table(st) + '</div>';
+      html += '</section>';
+    });
+    document.getElementById('msg').style.display = 'none';
+    document.getElementById('list').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('.btn'), function (btn) {
+      btn.addEventListener('click', function () { btn.nextElementSibling.classList.toggle('open'); });
+    });
+    var input = document.getElementById('search'), none = document.getElementById('none');
+    var rows = [].slice.call(document.querySelectorAll('tr.row')), branches = [].slice.call(document.querySelectorAll('.branch'));
+    var boxes = [].slice.call(document.querySelectorAll('.box')), btns = [].slice.call(document.querySelectorAll('.btn'));
+    input.addEventListener('input', function () {
+      var q = norm(input.value.trim()), visible = 0;
+      rows.forEach(function (r) {
+        var m = !q || r.dataset.f.indexOf(q) === 0 || r.dataset.c.indexOf(q) === 0;
+        r.classList.toggle('hidden', !m); if (m) visible++;
+      });
+      boxes.forEach(function (bx) { bx.style.display = q ? (bx.querySelector('tr.row:not(.hidden)') ? 'block' : 'none') : ''; });
+      btns.forEach(function (bt) { bt.style.display = q ? 'none' : ''; });
+      branches.forEach(function (b) { b.style.display = (!q || b.querySelector('tr.row:not(.hidden)')) ? '' : 'none'; });
+      none.style.display = (visible === 0 && q) ? 'block' : 'none';
+    });
+  }
+  fetch(DATA_URL, { credentials: 'omit', cache: 'no-store' })
+    .then(function (r) { return r.json(); }).then(render)
+    .catch(function () { document.getElementById('msg').textContent = 'الأسامي مظهرتش. اتأكد إن النت شغال وافتح اللينك تاني.'; });
+</script>
+</body>
+</html>
